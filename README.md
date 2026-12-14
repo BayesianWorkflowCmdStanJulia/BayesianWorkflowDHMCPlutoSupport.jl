@@ -22,6 +22,8 @@ The datasets are those of
 functions of BayesianWorkflowCmdStanPlutoSupport.jl added.
 Collecting only what the notebooks use in one package keeps their dependency tree small.
 
+The overview of all Bayesian Workflow projects is in [BayesianWorkflow.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl).
+
 ## Installation
 
 The package is not registered yet. The BayesianWorkflowDHMCPluto notebooks use a
