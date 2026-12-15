@@ -18,6 +18,19 @@
         @test nrow(post) == 4000
         @test mean(post.mu) ≈ 3 atol = 0.5
 
+        # A chain that stopped early (here: its output file cut short) or
+        # failed is left out, with a warning, instead of the whole result.
+        short = stan(m, Sample(); data, seed = 1)
+        lines = readlines(short.output_files[4])
+        first_draw = findfirst(l -> !startswith(l, "#") && !startswith(l, "lp__"), lines)
+        write(short.output_files[4], join(lines[1:first_draw + 344], "\n") * "\n")
+        ps = @test_logs (:warn, r"using Stan chains \[1, 2, 3\] only; draws per chain: \[1000, 1000, 1000, 345\]") posterior_df(short)
+        @test nrow(ps) == 3000 && names(ps) == ["mu", "sigma", "b.1", "b.2"]
+        @test ps.mu == post.mu[1:3000]
+        dm = @test_logs (:warn,) draws_matrix(short, "mu")
+        @test size(dm) == (1000, 3)
+        @test isempty(compare_with_stan("complete", stan_model, data, post; seed = 1).dropped_chains)
+
         fs = fit_summary(fit, [:mu, :b, :nothere])
         @test fs.name == ["mu", "b[1]", "b[2]"]
         @test nrow(fit_summary(fit)) > 4

@@ -20,7 +20,7 @@ function fit_summary end
 """
     compare_with_stan(name, prog, data, post; method = Sample(),
                       params = Symbol.(names(post)), kwargs...)
-        -> (comparison, timing, fit, model)
+        -> (comparison, timing, fit, model, dropped_chains)
 
 Compile the Stan program `prog` and run it with CmdStan.jl (`kwargs` go to
 `stan`, e.g. `seed` or `init`), then compare its posterior with the DynamicHMC
@@ -36,6 +36,10 @@ draws `post` (see [`compare_posteriors`](@ref)).
   * `stan_compile_s`: compiling the Stan program; close to 0 when CmdStan.jl
     reuses an executable it built earlier.
 * `fit`: the CmdStan.jl result; `model`: the compiled `StanModel`.
+* `dropped_chains`: the Stan chains left out of the comparison because they
+  have fewer draws than asked for (a chain that stopped early or failed, e.g.
+  with `throw_on_error = false`); usually empty. `posterior_df(fit)` and
+  `draws_matrix(fit, name)` leave them out too, with a warning.
 
 Implemented in the CmdStan extension: needs `using CmdStan` and a CmdStan installation.
 """

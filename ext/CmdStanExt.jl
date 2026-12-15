@@ -20,6 +20,10 @@ The draws as a `DataFrame` with one column per program variable element
 `draw` and `__` columns. This is what v10's `read_samples(m, :dataframe)`
 returned.
 
+Chains with fewer draws than asked for (a chain that stopped early, or failed
+in a run with `throw_on_error = false`) are left out, with a warning; with
+complete chains this is `DataFrame(fit)` as it is.
+
 For a `QuapResult` these are the draws of the quadratic approximation
 (CmdStan's Laplace draws at the mode); v10's `sample(qm)`.
 
@@ -31,8 +35,36 @@ model_summary(post, [:a, :b, :sigma])
 ```
 """
 function posterior_df(fit::StanResult)
-    df = DataFrame(fit)
+    df = chains_df(fit)
     select!(df, Not(Cols(:chain, :draw, r"__$")))
+end
+
+# The chains of a Sample run that have all their draws, and the number of
+# draws of every chain. A chain can stop early (fewer draws) or fail (none);
+# CmdStan.jl's readers then refuse the whole result, so `chains_df` reads the
+# complete chains only.
+function complete_chains(fit::StanResult)
+    csvs = CmdStan.stan_csvs(fit)
+    n = [length(CmdStan.draw_rows(fit, c)) for c in csvs]
+    fit.method isa Sample || return collect(eachindex(csvs)), n
+    expected = maximum(cld(get(c.config, "sample.num_samples", 0), get(c.config, "sample.thin", 1))
+        for c in csvs)
+    expected > 0 || (expected = maximum(n))
+    findall(==(expected), n), n
+end
+
+# DataFrame(fit), with the `chain` and `draw` columns, of the complete chains
+# only; warns when chains are left out.
+function chains_df(fit::StanResult)
+    keep, n = complete_chains(fit)
+    length(keep) == length(n) && return DataFrame(fit)
+    isempty(keep) && error("`$(fit.model.name)`: no Stan chain is complete (draws per chain: $n)")
+    @warn "`$(fit.model.name)`: using Stan chains $keep only; draws per chain: $n"
+    csvs = CmdStan.stan_csvs(fit)
+    blocks = [csvs[i].data[CmdStan.draw_rows(fit, csvs[i]), :] for i in keep]
+    df = DataFrame(reduce(vcat, blocks), CmdStan.column_names(fit))
+    insertcols!(df, 1, :chain => reduce(vcat, [fill(i, size(b, 1)) for (i, b) in zip(keep, blocks)]),
+        :draw => reduce(vcat, [1:size(b, 1) for b in blocks]))
 end
 posterior_df(q::QuapResult) = posterior_df(q.laplace)
 
@@ -79,7 +111,7 @@ stanc_warnings(m::StanModel; kwargs...) = stanc_warnings(m.source; kwargs...)
 
 # The draws of one variable element of a fit, iterations × chains (see `draws_matrix`)
 function draws_matrix(fit::StanResult, name)
-    df = DataFrame(fit)
+    df = chains_df(fit)
     chains = sort(unique(df.chain))
     reduce(hcat, [Float64.(df[df.chain .== c, string(name)]) for c in chains])
 end
@@ -113,11 +145,13 @@ function compare_with_stan(name::AbstractString, prog::AbstractString, data, pos
     compile_s = @elapsed sm = StanModel(stan_name, prog)
     stan_s = @elapsed fit = stan(sm, method; data, kwargs...)
     comparison = insertcols!(compare_posteriors(post, posterior_df(fit), params), 1, :model => name)
+    keep, n = complete_chains(fit)
+    dropped_chains = setdiff(eachindex(n), keep)
     chains_s = sum(t -> get(t, "Total", get(t, "Warm-up", 0.0) + get(t, "Sampling", 0.0)),
         stan_metadata(fit).timing; init = 0.0)
     timing = (model = String(name), dhmc_s = dhmc_elapsed(post), stan_s = stan_s,
         stan_chains_s = chains_s, stan_compile_s = compile_s)
-    (; comparison, timing, fit, model = sm)
+    (; comparison, timing, fit, model = sm, dropped_chains)
 end
 
 end # module
