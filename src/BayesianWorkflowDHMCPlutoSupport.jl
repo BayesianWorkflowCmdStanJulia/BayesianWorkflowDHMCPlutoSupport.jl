@@ -99,6 +99,13 @@ include("dhmc/lpmf.jl")
 include("dhmc/ordered.jl")
 include("dhmc/quap.jl")
 include("dhmc/regression.jl")
+include("dhmc/summaries.jl")
+include("dhmc/sampling_extra.jl")
+include("dhmc/approximations.jl")
+include("dhmc/transforms.jl")
+include("dhmc/sbc.jl")
+include("dhmc/checks.jl")
+include("dhmc/hsgp.jl")
 
 # Internal utilities for the plotting extensions
 include("utilities/bin_vector.jl")
@@ -146,6 +153,46 @@ export
     categorical_logit_lpmf,
     neg_binomial_2_log_lpmf,
     ordered_logistic_lpmf,
-    OrderedVector
+    OrderedVector,
+    bernoulli_logit_sum,
+    bernoulli_log_sum,
+    guessing_lpmf,
+    normal_lpdf_sum,
+    student_t_lpdf,
+    divergences,
+    divergent_draws,
+    diagnostics,
+    post_summary,
+    post_means,
+    add_affine!,
+    lp_draws,
+    stan_init,
+    dhmc_sample_inits,
+    dhmc_sample_stan_inits,
+    dhmc_sample_gradient,
+    ManualGradient,
+    manual_logdensity_and_gradient,
+    unconstrained_logdensity,
+    draws_df,
+    optim_runs,
+    optim_init,
+    dhmc_laplace,
+    laplace_pareto_k,
+    advi,
+    pathfinder,
+    sum_to_zero,
+    sum_to_zero_adjoint,
+    gauss_hermite,
+    gauss_legendre,
+    compare_transformed,
+    dhmc_sbc_run,
+    normal_interval_lpdf,
+    draws_nt,
+    spin,
+    pav,
+    pit_discrete,
+    PHI,
+    PHI_periodic,
+    diagSPD_EQ
 
 end # module

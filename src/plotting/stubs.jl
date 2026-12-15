@@ -162,6 +162,49 @@ CDF with a simultaneous `prob` band. Ranks are in `0:M`. Needs a Makie backend.
 function sbc_plot() end
 
 
+"""
+    pit_ecdf!(ax, pit; difference = false, prob = 0.95) -> Bool
+
+The ECDF of the PIT values `pit` in Makie axis `ax`, with the simultaneous
+`prob` band of `pit_ecdf_band` for uniform values; with `difference = true`
+the ECDF minus the uniform CDF (as bayesplot's `ppc_pit_ecdf(..., plot_diff = TRUE)`).
+The ECDF is blue when it stays inside the band, red otherwise; returns whether
+it does. Needs a Makie backend.
+"""
+function pit_ecdf! end
+
+"""
+    rootogram!(ax, yrep, y; maxy = 400) -> ax
+
+A rootogram-style check of count data in Makie axis `ax`: for each count
+`0:maxy` the frequency in the replicated datasets `yrep` (draws × observations;
+mean and 95% interval) against the observed frequency in `y`, red where it is
+outside the interval. Needs a Makie backend.
+"""
+function rootogram! end
+
+"""
+    reliability_diagram!(ax, p, y; nsim = 1000, rng = Xoshiro(1)) -> ax
+
+A reliability diagram (calibration plot) of predicted probabilities `p` for the
+0/1 outcomes `y` in Makie axis `ax`: the isotonic (`pav`) calibration curve
+(red) with a 90% band of curves for outcomes simulated from `p` (as the
+reliabilitydiag R package), and a histogram of `p`. Needs a Makie backend.
+"""
+function reliability_diagram! end
+
+"""
+    powerscale_dens(post, vars; alphas = (0.5, 1.0, 2.0), xlims = nothing) -> Figure
+
+Power-scaling sensitivity of the marginal posteriors of `vars` (as priorsense's
+`powerscale_plot_dens`): the densities of the draws `post` reweighted by PSIS for
+the prior (column `lprior`) or the likelihood (column `log_lik`, the total log
+likelihood of each draw) raised to the powers `alphas`, with the Pareto k of the
+weights. `xlims`, if given, has one `(lo, hi)` per variable. Needs a Makie backend.
+"""
+function powerscale_dens end
+
+
 export
     plot_model_coef,
     trankplot,
@@ -169,4 +212,8 @@ export
     pairplot,
     sbc_plot,
     getellipsepoints,
-    _getellipsepoints
+    _getellipsepoints,
+    pit_ecdf!,
+    rootogram!,
+    reliability_diagram!,
+    powerscale_dens

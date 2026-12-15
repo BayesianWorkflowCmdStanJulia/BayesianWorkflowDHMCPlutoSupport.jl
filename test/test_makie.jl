@@ -27,6 +27,13 @@ using CairoMakie
     sbc = DataFrame(variable = repeat(["a", "b"]; inner = 200), rank = rand(0:99, 400))
     @test sbc_plot(sbc; M = 99) isa Figure
     @test sbc_plot(sbc; M = 99, kind = :hist) isa Figure
+    f = Figure()
+    @test pit_ecdf!(Axis(f[1, 1]), rand(Xoshiro(1), 200)) isa Bool
+    @test pit_ecdf!(Axis(f[1, 2]), rand(Xoshiro(1), 200); difference = true) isa Bool
+    @test reliability_diagram!(Axis(f[2, 1]), rand(Xoshiro(2), 100), rand(Xoshiro(3), 100) .< 0.5; nsim = 50) isa Axis
+    @test rootogram!(Axis(f[2, 2]), rand(Xoshiro(4), 0:5, 20, 30), rand(Xoshiro(5), 0:5, 30); maxy = 8) isa Axis
+    post_ps = DataFrame(a = randn(Xoshiro(6), 1000), lprior = randn(Xoshiro(7), 1000), log_lik = randn(Xoshiro(8), 1000))
+    @test powerscale_dens(post_ps, ["a"]) isa Figure
 end
 
 @testset "plot_model_coef with several DataFrames" begin
