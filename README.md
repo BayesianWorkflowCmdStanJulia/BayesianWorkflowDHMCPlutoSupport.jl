@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl/actions/workflows/CI.yml)
 
-> **Status:** not yet registered. It supports all 110 BayesianWorkflowDHMCPluto notebooks.
+> **Status:** not yet registered. It supports all 110 BayesianWorkflowDHMCPluto notebooks. Since v0.2.0 it builds on BayesianWorkflow.jl.
 
-Support functions and datasets for the
+Support functions for the
 BayesianWorkflowDHMCPluto.jl notebooks,
 which work through *Bayesian Workflow* (Gelman, Vehtari et al.) with Pluto, using
 [DynamicHMC.jl](https://github.com/tpapp/DynamicHMC.jl) for the models. The models are
@@ -14,23 +14,23 @@ Stan (through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7) remains 
 check a translation against the original: CmdStan.jl is a weak dependency, loaded only
 when a notebook compares with Stan (`using CmdStan`).
 
-The datasets are those of
-[BayesianWorkflowCmdStanPlutoSupport.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowCmdStanPlutoSupport.jl)
-(see `data/README.md` for their sources). The package is modelled on
-[RegressionAndOtherStoriesDHMCPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesDHMCPlutoSupport.jl)
-(the DynamicHMC.jl helpers), with the sampler-independent diagnostics, LOO and SBC
-functions of BayesianWorkflowCmdStanPlutoSupport.jl added.
-Collecting only what the notebooks use in one package keeps their dependency tree small.
+The package re-exports [BayesianWorkflow.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl),
+which holds the datasets and the sampler-independent functions the three Bayesian
+Workflow projects share, and adds what needs DynamicHMC.jl. The DynamicHMC.jl helpers
+come from
+[RegressionAndOtherStoriesDHMCPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesDHMCPlutoSupport.jl).
 
 The overview of all Bayesian Workflow projects is in [BayesianWorkflow.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl).
 
 ## Installation
 
 The package is not registered yet. The BayesianWorkflowDHMCPluto notebooks use a
-clone in `~/.julia/dev` next to that project, which finds it there through `[sources]`:
+clone in `~/.julia/dev` next to that project, which finds it there through `[sources]`;
+this package finds BayesianWorkflow.jl the same way, so clone both:
 
 ```
 $ cd ~/.julia/dev
+$ git clone https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl.git BayesianWorkflow
 $ git clone https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl.git BayesianWorkflowDHMCPlutoSupport
 ```
 
@@ -40,21 +40,16 @@ see the CmdStan.jl README. The DynamicHMC.jl models need neither.
 
 ## Contents
 
-Always available after `using BayesianWorkflowDHMCPlutoSupport`:
+After `using BayesianWorkflowDHMCPlutoSupport`:
 
-* Data: `bw_datadir` (`bw_datadir("bioassay", "bioassay.csv")` is `data/bioassay/bioassay.csv`).
-* Summaries and intervals: `model_summary`, `hpdi`, `PI`, `estimparam`, `meanlowerupper`.
-* Posterior helpers: `link`, `lin`, `simulate`, `logprob`, `lppd`, `scale!` / `scale_df_cols!`.
-* Model checking and comparison: `psisloo`, `pk_qualify`, `waic`, `var2`, `psis_weights`, `loo_pit`,
-  `importance_weights` (e.g. power-scaling a prior), `pit_ecdf_band`, `loo_compare` (with `p_better`),
-  `stacking_weights` and `compare_models`.
-* Convergence diagnostics as in the R `posterior` package, on an iterations × chains matrix
-  (`draws_matrix(r, "b.1")` for a DynamicHMC result): `rhat`, `rhat_basic`, `rank_normalize`,
-  `ess_bulk`, `ess_tail`, `ess_basic` / `ess_mean`, `ess_quantile`, `mcse_mean`, `mcse_quantile`,
-  `draws_summary`.
-* Simulation-based calibration checking: `sbc_rank`, `sbc_gamma`, `sbc_gamma_threshold`,
-  `sbc_ecdf_band` (plotted with `sbc_plot`, see the Makie extension).
-* `logistic` (from StatsFuns) and `default_figure_resolution`.
+* **Everything BayesianWorkflow.jl exports**: the datasets (`bw_datadir`), summaries
+  (`model_summary`, `post_summary`, `hpdi`, `spin`, …), PSIS-LOO and model comparison,
+  convergence diagnostics, SBC ranks and bands, `compare_posteriors`, the Stan-style log
+  densities (`binomial_logit_lpmf`, `bernoulli_logit_sum`, `normal_interval_lpdf`, …), the
+  transforms and quadrature rules (`sum_to_zero`, `gauss_hermite`, the HSGP basis `PHI`),
+  and, with Makie or CairoMakie loaded, the plots. Its README lists them.
+* **DynamicHMC.jl, TransformVariables.jl, LogDensityProblems.jl and
+  TransformedLogDensities.jl**, re-exported.
 * Translated models, on top of DynamicHMC.jl:
 
   | Function | Does | Stan counterpart |
@@ -68,20 +63,16 @@ Always available after `using BayesianWorkflowDHMCPlutoSupport`:
   | `dhmc_summary(r)` | mean, sd, bulk ESS and R̂ per parameter element | `fit_summary(fit)` |
   | `dhmc_summary(post)` | the same for a table of draws, including columns computed from them | |
   | `tree_summary(r)` | acceptance rate, tree depth, divergences | CmdStan's diagnostics |
-  | `pointwise_loglik(f, r)`, `pointwise_loglik(f, q; draws, rng)` | draws × observations log likelihood, of a NUTS result `r` or of draws from a quadratic approximation `q`, for `compare_models`, `psisloo`, `waic` | `log_lik` in `generated quantities` |
-  | `binomial_logit_lpmf`, `poisson_log_lpmf`, `categorical_logit_lpmf`, `neg_binomial_2_log_lpmf`, `ordered_logistic_lpmf` | numerically stable log probabilities on the scale of the linear predictor | the Stan functions of the same name |
+  | `pointwise_loglik(f, r)`, `pointwise_loglik(f, q; draws, rng)` | draws × observations log likelihood, of a NUTS result `r` or of draws from a quadratic approximation `q`, for `psisloo`, `waic` | `log_lik` in `generated quantities` |
   | `OrderedVector(n)` | TransformVariables transformation to an increasing vector | Stan's `ordered[n]` |
-  | `compare_posteriors(post, post_stan)` | means and sds of two posteriors side by side | |
-  | `compare_with_stan(name, prog, data, post; method, params, kwargs...)` | (needs `using CmdStan`) compiles and runs the Stan program, compares with `post`; also returns the elapsed times (`dhmc_s`, `stan_s`, `stan_chains_s`, `stan_compile_s`) | |
+  | `compare_with_stan(name, prog, data, post; method, params, kwargs...)` | (needs `using CmdStan`) compiles and runs the Stan program, compares with `post` (`compare_posteriors` with `labels = ("dhmc", "stan")`); also returns the elapsed times (`dhmc_s`, `stan_s`, `stan_chains_s`, `stan_compile_s`) and the Stan chains left out because they stopped early (`dropped_chains`) | |
   | `dhmc_elapsed(r)`, `dhmc_elapsed(post)` | elapsed time of a DynamicHMC run (kept as metadata of `posterior_df(r)`) | |
-
-  Also exported: `logsumexp`, `log1pexp` and `softmax` (from StatsFuns).
 
 * Helpers that several translated notebooks share:
 
   | Function | Does | Stan / CmdStan counterpart |
   |---|---|---|
-  | `post_summary(post, pars)`, `post_means(post, t)` | mean, sd, 5/50/95% quantiles of the draws of `pars`; the posterior means in the shape of transformation `t` (e.g. as `init`) | `fit_summary(fit, pars)` |
+  | `post_means(post, t)` | the posterior means in the shape of transformation `t` (e.g. as `init`) | |
   | `diagnostics(r, vars)`, `divergences(r)`, `divergent_draws(r)` | R̂, bulk and tail ESS, divergences and maximum tree depth hits; the number of divergent transitions; which draws diverged | CmdStan's diagnostics |
   | `stan_init(rng, t; fixed...)`, `dhmc_sample_inits(model, t, inits)`, `dhmc_sample_stan_inits(model, t; radius)` | Stan's default initial values; one chain per initial value; chains from Stan's random inits, redrawn while the density is zero, failed chains reported | `init` |
   | `lp_draws(r, model)` | the log density of each draw | `lp__` |
@@ -91,53 +82,14 @@ Always available after `using BayesianWorkflowDHMCPlutoSupport`:
   | `advi(model, t; family)`, `pathfinder(model, t; init)` | mean-field or full-rank ADVI; single-path Pathfinder | `variational`, `pathfinder` |
   | `unconstrained_logdensity(model, t)`, `draws_df(t, X)` | the log density on the unconstrained scale (with the log Jacobian); unconstrained draws as a DataFrame | |
   | `dhmc_sbc_run(model, t, generate, S; vars)` | simulation-based calibration checking with DynamicHMC.jl | `sbc_run` (BayesianWorkflowCmdStanPlutoSupport) |
-  | `add_affine!(post, name, raw, n; offset, multiplier)` | adds `x = offset + multiplier * x_raw` to the draws | `vector<offset, multiplier>` |
-  | `sum_to_zero(x)`, `sum_to_zero_adjoint(g)` | the sum-to-zero transform (Helmert basis, O(K)) and its adjoint for gradients | `sum_to_zero_vector` |
-  | `gauss_hermite(n)`, `gauss_legendre(n)` | quadrature rules, in place of `integrate_1d` | `integrate_1d` |
-  | `bernoulli_logit_sum`, `bernoulli_log_sum`, `guessing_lpmf`, `normal_lpdf_sum`, `student_t_lpdf` | log densities of Stan statements (the last two without constant terms, as `~`) | the Stan functions |
-  | `compare_transformed(res, post, g)` | (needs `using CmdStan`) compares `g` of the draws with Stan's, for parameters without a mean | |
   | `draws_nt(r)` | the draws as NamedTuples of the parameters | |
-  | `spin(x; lower, upper, conf)` | the shortest posterior interval | `SHORTH::spin` |
-  | `pit_discrete(yrep, y, W)`, `pav(y)` | randomized (LOO-)PIT values of discrete data; isotonic regression for reliability diagrams | |
-  | `normal_interval_lpdf(lo, hi, mu, sigma)` | log probability of an interval (censored observation), computed in the accurate tail | `log_diff_exp(normal_lcdf(...), normal_lcdf(...))` |
-  | `PHI`, `PHI_periodic`, `diagSPD_EQ` | basis functions and spectral density of the Hilbert space approximate GP | the functions of the birthday case study |
 
-* Shared notebook code:
-
-  | Function | Does | Replaces (StanSample.jl) |
-  |---|---|---|
-  | `summary_value(ms, :a, :mean)` | one statistic for one parameter from a `fit_summary`/`model_summary` table | `ms[:a, :mean]` |
-  | `notebook_layout(; left, right)` | the page-width `<style>` cell | the `html"<style>…"` cell |
-
-* With CmdStan.jl loaded (`using CmdStan`, the CmdStan extension):
-
-  | Function | Does | Replaces (StanSample.jl) |
-  |---|---|---|
-  | `posterior_df(fit)` | draws as a DataFrame, one column per variable element, no `chain`/`draw`/`__` columns | `read_samples(m, :dataframe)` |
-  | `posterior_df(q)` | the draws of a `quap` result | `sample(qm)` |
-  | `fit_summary(fit, [:a, :b])` | `stansummary` rows for those variables (`:b` selects `b[1]`, `b[2]`, …) | `describe(m, [:a, :b])` |
-  | `distr(q)` | `Normal` (one parameter) or `MvNormal` from a `quap` result | `qm.distr` |
-  | `loglik(fit)` | the pointwise log likelihood from the `log_lik` columns, for `compare_models` | |
-  | `draws_matrix(fit, name)` | iterations × chains of one variable element | |
-  | `stanc_warnings(prog)` | stanc's (pedantic) warnings for a Stan program | cmdstanr's `pedantic = TRUE` |
-
-  Without CmdStan.jl, calling `compare_with_stan`, `fit_summary` or `stanc_warnings` gives a `MethodError`
-  that says to load it.
-
-* Re-exported: DynamicHMC.jl, TransformVariables.jl, LogDensityProblems.jl,
-  TransformedLogDensities.jl, CSV, DataFrames, Distributions, StatsBase, Statistics, Random, LinearAlgebra,
-  NamedArrays, KernelDensity and LaTeXStrings.
-
-Through package extensions, once the other packages are loaded:
-
-| Load | Adds |
-|---|---|
-| Makie (or CairoMakie) | `trankplot`, `plot_chains`, `pairplot`, `plot_model_coef`, `getellipsepoints`, `sbc_plot` (rank histograms and ECDF difference plots, Chapter 14), `pit_ecdf!` (PIT ECDF with a simultaneous band, optionally as difference), `rootogram!`, `reliability_diagram!` and `powerscale_dens` (power-scaling sensitivity, as priorsense) |
-| Makie and CmdStan | `plot_model_coef([fit1, fit2], [:a, :b])` for a vector of `StanResult`s |
-
-The causal-inference functions of the template (DAGs, CausalInference.jl and GraphViz.jl
-extensions) are left out: the Bayesian Workflow notebooks do not use them. CmdStan.jl's
-`sbc_run` (in BayesianWorkflowCmdStanPlutoSupport) is replaced by `dhmc_sbc_run`.
+Up to v0.1.0 this package carried its own copies of the datasets and the shared
+functions. `PI`, `lin`, `logprob`, `estimparam`, `meanlowerupper`, `scale!`,
+`summary_value`, `compare_models`, `categorical_logit_lpmf`, `ordered_logistic_lpmf`,
+`softmax`, `pairplot`, `plot_model_coef` and `getellipsepoints`, which no notebook used,
+are gone. `compare_posteriors` and `compare_transformed` now need `labels`, e.g.
+`labels = ("dhmc", "stan")`.
 
 ## Usage
 
