@@ -140,7 +140,7 @@ The pointwise log likelihood, draws × observations, for `draws` draws from the
 quadratic approximation `q` (as `posterior_df(q; draws, rng)`): row `s` is
 `f(θ)`, with `θ` the NamedTuple of parameters of draw `s`. As rethinking's
 `WAIC` and `PSIS` of a `quap` fit. The result can be passed to
-`compare_models`, `psisloo` and `waic`.
+`psisloo` and `waic`.
 """
 function pointwise_loglik(f, q::DHMCQuap; draws::Integer = 4000, rng = Random.default_rng())
     X = Matrix(posterior_df(q; draws, rng))

@@ -13,19 +13,16 @@ using Test
     @test err isa MethodError
     @test occursin("using CmdStan", sprint(showerror, err))
     @test_throws MethodError stanc_warnings("parameters { real mu; } model { }")
+    # the shared functions come from BayesianWorkflow.jl
+    @test parentmodule(psisloo) === BayesianWorkflow
+    @test bw_datadir() == BayesianWorkflow.bw_datadir()
 end
 
 using CmdStan
 
 @testset "BayesianWorkflowDHMCPlutoSupport" begin
     @test Base.get_extension(BayesianWorkflowDHMCPlutoSupport, :CmdStanExt) !== nothing
-    include(joinpath(@__DIR__, "test_general.jl"))
-    include(joinpath(@__DIR__, "test_comparison.jl"))
-    include(joinpath(@__DIR__, "test_loo.jl"))
-    include(joinpath(@__DIR__, "test_diagnostics.jl"))
-    include(joinpath(@__DIR__, "test_sbc.jl"))
-    include(joinpath(@__DIR__, "test_makie.jl"))
-    include(joinpath(@__DIR__, "test_cmdstan.jl"))
     include(joinpath(@__DIR__, "test_dhmc.jl"))
+    include(joinpath(@__DIR__, "test_cmdstan.jl"))
     include(joinpath(@__DIR__, "test_helpers.jl"))
 end

@@ -1,0 +1,49 @@
+name: Downgrade
+
+# Tests with the lowest versions the [compat] bounds allow (direct dependencies),
+# so a lower bound that is too low shows up here rather than for a user.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+jobs:
+  test:
+    name: Lowest compatible versions - Julia ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - '1'
+    steps:
+      - uses: actions/checkout@v4
+      # Project.toml finds BayesianWorkflow.jl through [sources] at ../BayesianWorkflow
+      # until it is registered: check it out and put it there.
+      - uses: actions/checkout@v4
+        with:
+          repository: BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl
+          path: BayesianWorkflow
+      - name: Put BayesianWorkflow.jl next to the package
+        run: mv "$GITHUB_WORKSPACE/BayesianWorkflow" "$GITHUB_WORKSPACE/../BayesianWorkflow"
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.version }}
+      # Before julia-buildpkg, so the Manifest holds the lowest versions
+      - uses: julia-actions/julia-downgrade-compat@v2
+        with:
+          mode: deps
+      - uses: julia-actions/julia-buildpkg@v1
+      # Without CMDSTAN set, the Stan sampling tests are skipped
+      - uses: julia-actions/julia-runtest@v1
+        with:
+          allow_reresolve: false
+          force_latest_compatible_version: false

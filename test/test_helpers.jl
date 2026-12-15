@@ -1,5 +1,5 @@
-# The helpers moved from the notebooks: summaries, sampling variants, approximations,
-# transforms, log densities and SBC.
+# The DynamicHMC helpers moved from the notebooks: diagnostics, sampling variants,
+# approximations and SBC.
 
 using BayesianWorkflowDHMCPlutoSupport: ForwardDiff
 
@@ -25,17 +25,10 @@ end
         @test all(d.rhat .< 1.05)
         @test isapprox(d.mean[1], mean(y); atol = 0.2)
         @test_throws ArgumentError diagnostics(r, ["nope"])
-        s = post_summary(post, [:mu, :sigma])
-        @test s.name == ["mu", "sigma"]
-        @test s.Mean ≈ [mean(post.mu), mean(post.sigma)]
-        @test names(s) == ["name", "Mean", "StdDev", "5%", "50%", "95%"]
         pm = post_means(post, t)
         @test pm.mu ≈ mean(post.mu) && pm.sigma ≈ mean(post.sigma)
         lp = lp_draws(r, m)
         @test length(lp) == nrow(post) && all(isfinite, lp)
-        p2 = add_affine!(DataFrame("z.1" => [1.0, 2.0], "s" => [2.0, 3.0]), "x", "z", 1;
-            offset = 1.0, multiplier = "s")
-        @test p2[!, "x.1"] == [3.0, 7.0]
     end
 
     @testset "sampling variants" begin
@@ -84,32 +77,6 @@ end
         @test isapprox(mean(p.mu), mean(y); atol = 0.3) && "lp_approx__" in names(p)
     end
 
-    @testset "transforms and quadrature" begin
-        x = randn(Xoshiro(11), 6)
-        a = sum_to_zero(x)
-        @test length(a) == 7 && abs(sum(a)) < 1e-12 && sum(abs2, a) ≈ sum(abs2, x)
-        g = randn(Xoshiro(12), 7)
-        @test sum_to_zero_adjoint(g) ≈ ForwardDiff.gradient(x -> dot(g, sum_to_zero(x)), x)
-        xh, wh = gauss_hermite(20)
-        @test sum(wh) ≈ sqrt(π) && sum(wh .* xh .^ 2) ≈ sqrt(π) / 2
-        xl, wl = gauss_legendre(10)
-        @test sum(wl) ≈ 2 && sum(wl .* xl .^ 4) ≈ 2 / 5
-    end
-
-    @testset "log densities" begin
-        yb, eta = [1, 0, 1], [0.3, -1.0, 2.0]
-        @test bernoulli_logit_sum(yb, eta) ≈ sum(logpdf.(Bernoulli.(logistic.(eta)), yb))
-        lp = log.([0.2, 0.5, 0.9])
-        @test bernoulli_log_sum(yb, lp) ≈ sum(logpdf.(Bernoulli.(exp.(lp)), yb))
-        @test guessing_lpmf(1, 0.4) ≈ log(0.25 + 0.75 * logistic(0.4))
-        @test guessing_lpmf(0, 0.4) ≈ log(0.75 * (1 - logistic(0.4)))
-        @test isfinite(guessing_lpmf(0, 800.0))
-        yy, mu = [1.0, 2.0, 0.5], [0.5, 1.5, 1.0]
-        @test normal_lpdf_sum(yy, mu, 2.0) ≈ sum(logpdf.(Normal.(mu, 2.0), yy)) + 3 * log(2π) / 2
-        c = logpdf(TDist(4), 0.0) + 0.0   # the terms that depend on nu only
-        @test student_t_lpdf(1.3, 4, 0.5, 2.0) ≈ logpdf(TDist(4), (1.3 - 0.5) / 2.0) - log(2.0) - c
-    end
-
     @testset "dhmc_sbc_run" begin
         generate(rng) = (mu = randn(rng); ((mu = mu,), (y = mu .+ randn(rng, 10),)))
         model(d) = θ -> sum(logpdf.(Normal(θ.mu, 1), d.y)) + logpdf(Normal(), θ.mu)
@@ -119,25 +86,9 @@ end
         @test names(res) == ["sim", "variable", "rank", "truth", "mean", "sd", "divergent", "max_rhat"]
     end
 
-    @testset "posterior checks and HSGP basis" begin
+    @testset "draws_nt" begin
         r = dhmc_sample(m, t; ndraws = 200, nchains = 2, rng = Xoshiro(13))
         nts = draws_nt(r)
         @test length(nts) == 400 && [θ.mu for θ in nts] ≈ posterior_df(r).mu
-        x = randn(Xoshiro(14), 10_000)
-        lo, hi = spin(x)
-        @test hi - lo < quantile(x, 0.975) - quantile(x, 0.025) + 0.05 && isapprox(lo, -1.96; atol = 0.1)
-        @test first(spin(rand(Xoshiro(15), Exponential(1), 1000); lower = 0.0)) == 0.0
-        @test pav([1, 0, 1, 0, 0, 1]) ≈ [0.4, 0.4, 0.4, 0.4, 0.4, 1.0]
-        @test issorted(pav(rand(Xoshiro(16), 50)))
-        yrep = [0 1; 1 1; 2 1; 0 3]
-        pit = pit_discrete(yrep, [1, 1], fill(0.25, 4, 2); rng = Xoshiro(1))
-        @test 0.5 <= pit[1] <= 0.75 && 0 <= pit[2] <= 0.75
-        @test normal_interval_lpdf(-1.0, 1.0, 0.0, 1.0) ≈ log(cdf(Normal(), 1) - cdf(Normal(), -1))
-        @test normal_interval_lpdf(30.0, 31.0, 0.0, 1.0) ≈ logccdf(Normal(), 30) atol = 1e-6
-        P = PHI(5, 2.0, range(-2, 2; length = 4000))     # orthonormal on [-L, L]
-        @test size(P) == (4000, 5)
-        @test (P' * P) .* (4 / 4000) ≈ I(5) atol = 0.01
-        @test size(PHI_periodic(3, 2π, [0.0, 0.5])) == (2, 6)
-        @test length(diagSPD_EQ(1.0, 0.5, 2.0, 5)) == 5 && issorted(diagSPD_EQ(1.0, 0.5, 2.0, 5); rev = true)
     end
 end
