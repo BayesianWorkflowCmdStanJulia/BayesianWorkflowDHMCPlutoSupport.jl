@@ -5,6 +5,7 @@ authors = ["Rob J Goedman <goedman@icloud.com>"]
 
 [deps]
 BayesianWorkflow = "bd9a4cb3-149d-48ee-ab9f-57a73e94e161"
+DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 DocStringExtensions = "ffbed154-4ef7-542d-bbb7-c09d3a79fcae"
 DynamicHMC = "bbc10e6e-7c05-544b-b16e-64fede858acb"
 ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
@@ -29,6 +30,7 @@ CmdStanExt = "CmdStan"
 [compat]
 BayesianWorkflow = "0.1"
 CmdStan = "7"
+DataFrames = "1.4"
 DocStringExtensions = "0.9, 0.10"
 DynamicHMC = "3.4"
 ForwardDiff = "0.10, 1"
