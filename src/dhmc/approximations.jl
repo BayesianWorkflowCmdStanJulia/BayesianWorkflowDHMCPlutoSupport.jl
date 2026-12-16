@@ -153,7 +153,7 @@ function advi(model, t; family::Symbol = :meanfield, draws::Integer = 4000, n_mc
     df = draws_df(t, X)
     df.log_p__ = [lp(x) for x in eachcol(X)]
     df.log_g__ = logpdf(q, X)
-    metadata!(df, "q", q)
+    metadata!(df, "q", q; style = :default)
 end
 
 """
