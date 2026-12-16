@@ -7,7 +7,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write        # push the tag, make the release
+  issues: read           # for the changelog
+  pull-requests: read
 
 jobs:
   TagBot:
