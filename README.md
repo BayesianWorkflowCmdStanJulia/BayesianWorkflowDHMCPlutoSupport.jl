@@ -1,6 +1,7 @@
 # BayesianWorkflowDHMCPlutoSupport.jl
 
 [![CI](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl/actions/workflows/CI.yml)
+[![Coverage](https://codecov.io/gh/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl)
 
 > **Status:** not yet registered. It supports all 110 BayesianWorkflowDHMCPluto notebooks. Since v0.2.0 it builds on BayesianWorkflow.jl.
 

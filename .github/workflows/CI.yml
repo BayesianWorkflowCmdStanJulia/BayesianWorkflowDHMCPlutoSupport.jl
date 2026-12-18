@@ -42,3 +42,14 @@ jobs:
       - uses: julia-actions/julia-buildpkg@v1
       # Without CMDSTAN set, the Stan sampling test is skipped
       - uses: julia-actions/julia-runtest@v1
+      # Coverage of src/ and ext/, uploaded from one job
+      - uses: julia-actions/julia-processcoverage@v1
+        if: matrix.version == '1' && matrix.os == 'ubuntu-latest'
+      - uses: codecov/codecov-action@v7
+        if: matrix.version == '1' && matrix.os == 'ubuntu-latest'
+        with:
+          files: lcov.info
+          disable_search: true            # only lcov.info
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: ${{ github.repository }}  # needed with the organization's upload token
+          fail_ci_if_error: false
