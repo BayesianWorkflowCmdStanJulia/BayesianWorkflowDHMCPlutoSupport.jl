@@ -53,3 +53,31 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: ${{ github.repository }}  # needed with the organization's upload token
           fail_ci_if_error: false
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Pushes the built site to gh-pages (dev from main, a version folder from each tag,
+    # a preview from each pull request in this repo).
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+      # BayesianWorkflow.jl next to the package, as in the test job
+      - uses: actions/checkout@v4
+        with:
+          repository: BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl
+          path: BayesianWorkflow
+      - name: Put BayesianWorkflow.jl next to the package
+        run: mv "$GITHUB_WORKSPACE/BayesianWorkflow" "$GITHUB_WORKSPACE/../BayesianWorkflow"
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - uses: julia-actions/julia-docdeploy@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

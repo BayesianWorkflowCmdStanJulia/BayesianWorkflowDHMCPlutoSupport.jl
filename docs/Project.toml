@@ -1,0 +1,9 @@
+[deps]
+BayesianWorkflowDHMCPlutoSupport = "78a95ca9-ada4-474e-a8a0-5120a6ff2a1f"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[sources]
+BayesianWorkflowDHMCPlutoSupport = {path = ".."}
+
+[compat]
+Documenter = "1"
