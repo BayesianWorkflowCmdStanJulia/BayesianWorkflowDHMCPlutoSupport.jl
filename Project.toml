@@ -18,9 +18,6 @@ ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
 TransformVariables = "84d833dd-6860-57f9-a1a7-6da5db126cff"
 TransformedLogDensities = "f9bc47f6-f3f8-4f3b-ab21-f8bc73906f26"
 
-[sources]
-BayesianWorkflow = {path = "../BayesianWorkflow"}
-
 [weakdeps]
 CmdStan = "593b3428-ca2f-500c-ae53-031589ec8ddd"
 

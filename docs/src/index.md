@@ -4,19 +4,22 @@ The support package of the [BayesianWorkflowDHMCPluto.jl](https://github.com/Bay
 
 ## Usage
 
-To work through the book, use the [BayesianWorkflowDHMCPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPluto.jl) notebooks: their project depends on this package, and each notebook loads it with one `using` line. Until all packages are registered, the project expects this package and BayesianWorkflow.jl in folders next to its own; [Running the notebooks](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/#Running-the-notebooks) shows the steps.
+To work through the book, use the [BayesianWorkflowDHMCPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPluto.jl) notebooks: their project depends on this package, and each notebook loads it with one `using` line. Until the support packages are registered, the project expects this package in a folder next to its own; [Running the notebooks](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/#Running-the-notebooks) shows the steps.
 
 The [BayesianWorkflow.jl documentation](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/) describes the three notebook projects and how the packages fit together.
 
 ## Installation (for updates or maintenance)
 
-The package is not registered yet. It finds BayesianWorkflow.jl through `[sources]` at `../BayesianWorkflow`, so clone both next to each other:
+The package is not registered yet, so clone it:
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl.git BayesianWorkflow
 $ git clone https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPlutoSupport.jl.git BayesianWorkflowDHMCPlutoSupport
+$ cd BayesianWorkflowDHMCPlutoSupport
+$ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
+
+This installs BayesianWorkflow.jl from the registry. To change both packages together, clone BayesianWorkflow.jl as well and run `Pkg.develop(path = "../BayesianWorkflow")` in the package's environment.
 
 Julia 1.11 or later. The DynamicHMC.jl models need nothing else. Only `compare_with_stan`, which runs the Stan version of a model to check a translation, needs CmdStan.jl (`using CmdStan`, a weak dependency that activates this package's CmdStan extension) and a CmdStan installation (≥ 2.40).
 

@@ -26,14 +26,6 @@ jobs:
           - '1'
     steps:
       - uses: actions/checkout@v4
-      # Project.toml finds BayesianWorkflow.jl through [sources] at ../BayesianWorkflow
-      # until it is registered: check it out and put it there.
-      - uses: actions/checkout@v4
-        with:
-          repository: BayesianWorkflowCmdStanJulia/BayesianWorkflow.jl
-          path: BayesianWorkflow
-      - name: Put BayesianWorkflow.jl next to the package
-        run: mv "$GITHUB_WORKSPACE/BayesianWorkflow" "$GITHUB_WORKSPACE/../BayesianWorkflow"
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix.version }}
