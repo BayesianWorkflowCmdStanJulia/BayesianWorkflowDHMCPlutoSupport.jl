@@ -1,9 +1,12 @@
 [deps]
 BayesianWorkflowDHMCPlutoSupport = "78a95ca9-ada4-474e-a8a0-5120a6ff2a1f"
+CmdStan = "593b3428-ca2f-500c-ae53-031589ec8ddd"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 
 [sources]
 BayesianWorkflowDHMCPlutoSupport = {path = ".."}
 
 [compat]
+BayesianWorkflowDHMCPlutoSupport = "0.2"
+CmdStan = "7"
 Documenter = "1"

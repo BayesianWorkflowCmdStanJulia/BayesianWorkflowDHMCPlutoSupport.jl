@@ -1,9 +1,12 @@
 using BayesianWorkflowDHMCPlutoSupport, Documenter
 
+# Activates the CmdStan extension, so its docstrings are included as well.
+using CmdStan
+
 makedocs(
     sitename = "BayesianWorkflowDHMCPlutoSupport.jl",
     authors = "Rob Goedman and contributors.",
-    modules = [BayesianWorkflowDHMCPlutoSupport],
+    modules = [BayesianWorkflowDHMCPlutoSupport, Base.get_extension(BayesianWorkflowDHMCPlutoSupport, :CmdStanExt)],
     checkdocs = :exports,
     repo = Remotes.GitHub("BayesianWorkflowCmdStanJulia", "BayesianWorkflowDHMCPlutoSupport.jl"),
     format = Documenter.HTML(prettyurls = haskey(ENV, "GITHUB_ACTIONS"), edit_link = "main"),
