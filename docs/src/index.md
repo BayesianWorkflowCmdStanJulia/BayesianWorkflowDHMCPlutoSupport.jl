@@ -4,13 +4,20 @@ The support package of the [BayesianWorkflowDHMCPluto.jl](https://github.com/Bay
 
 ## Usage
 
-To work through the book, use the [BayesianWorkflowDHMCPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPluto.jl) notebooks: their project depends on this package, and each notebook loads it with one `using` line. Until the support packages are registered, the project expects this package in a folder next to its own; [Running the notebooks](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/#Running-the-notebooks) shows the steps.
+To work through the book, use the [BayesianWorkflowDHMCPluto.jl](https://github.com/BayesianWorkflowCmdStanJulia/BayesianWorkflowDHMCPluto.jl) notebooks: their project depends on this package, and each notebook loads it with one `using` line. Installing that project installs this package from the registry; [Running the notebooks](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/#Running-the-notebooks) shows the steps.
 
 The [BayesianWorkflow.jl documentation](https://bayesianworkflowcmdstanjulia.github.io/BayesianWorkflow.jl/dev/) describes the three notebook projects and how the packages fit together.
 
-## Installation (for updates or maintenance)
+## Installation
 
-The package is not registered yet, so clone it:
+The package is in the General registry:
+
+```
+julia> using Pkg
+julia> Pkg.add("BayesianWorkflowDHMCPlutoSupport")
+```
+
+To change the package itself, clone it:
 
 ```
 $ cd ~/.julia/dev
